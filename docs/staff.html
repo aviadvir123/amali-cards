@@ -486,7 +486,9 @@
       show($("loading-view"));
       staffCol.doc(me.email).get().then(function (doc) {
         if (doc.exists && doc.data().name) me.name = doc.data().name;
-        return doc.exists || me.owner;
+        // Everyone on the team has the same permissions as the owner.
+        if (doc.exists) me.owner = true;
+        return me.owner;
       }).catch(function () {
         return me.owner;
       }).then(function (allowed) {

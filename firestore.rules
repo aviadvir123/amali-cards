@@ -8,9 +8,8 @@ rules_version = '2';
 // מי יכול מה:
 //   לקוח (לא מחובר) — רואה יתרה של קוד מתנה רק אם הוא יודע את הקוד.
 //                       אין אפשרות לראות רשימה של קודים או לשנות יתרה.
-//   עובד/ת (מחובר/ת עם Google ורשום/ה ב-staff) — יוצר/ת קופונים, מממש/ת, רואה רשימה.
-//   בעלים (המיילים ב-ownerEmails) — כל מה שעובד יכול, ובנוסף: ניהול צוות,
-//                                      ביטול/מחיקת קופונים, ייבוא קודים ישנים.
+//   צוות (המיילים ב-ownerEmails, או מחובר/ת עם Google ורשום/ה ב-staff) — כולם עם אותן הרשאות:
+//       יצירת קופונים, מימוש, רשימה, ניהול צוות, ביטול/מחיקת קופונים, ייבוא קודים ישנים.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -31,13 +30,15 @@ service cloud.firestore {
       return request.auth.token.email.lower();
     }
 
+    // כל מי שבצוות מקבל את אותן הרשאות כמו הבעלים.
     function isOwner() {
-      return signedIn() && myEmail() in ownerEmails();
+      return signedIn()
+        && (myEmail() in ownerEmails()
+            || exists(/databases/$(database)/documents/staff/$(myEmail())));
     }
 
     function isStaff() {
-      return isOwner()
-        || (signedIn() && exists(/databases/$(database)/documents/staff/$(myEmail())));
+      return isOwner();
     }
 
     function validCodeId(code) {

@@ -12,12 +12,13 @@
   var SERVER_TS = { __serverTs: true };
 
   function currentUser() { try { return JSON.parse(localStorage.getItem("__mockuser")); } catch (e) { return null; } }
-  function isOwner() { var u = currentUser(); return !!u && OWNERS.indexOf(u.email) !== -1; }
-  function isStaff() {
+  // Mirrors firestore.rules: everyone on the team has the owner's permissions.
+  function isOwner() {
     var u = currentUser(); if (!u) return false;
-    if (isOwner()) return true;
+    if (OWNERS.indexOf(u.email) !== -1) return true;
     var d = load(); return !!(d.staff && d.staff[u.email]);
   }
+  function isStaff() { return isOwner(); }
   function denied() { var e = new Error("Missing or insufficient permissions."); e.code = "permission-denied"; return e; }
 
   function ts(ms) { return { __ts: ms }; }

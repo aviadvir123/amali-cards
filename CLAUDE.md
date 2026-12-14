@@ -12,7 +12,7 @@ A customer-side-only app replacing Amali coffee shop's paper punch cards.
 
 ## Gift Cards (כרטיסי מתנה)
 - Codes and balances live in Firestore, collection `giftCodes` (doc id = the code). Nothing is hardcoded in `app.js`.
-- Staff page `docs/staff.html`: Google sign-in, create codes (random by default), redeem, list, cancel. Owners also manage the team.
+- Staff page `docs/staff.html`: Google sign-in, create codes (random by default), redeem, list, cancel, manage the team. Everyone on the team (`staff/{email}` in Firestore) has the same permissions as the owners (owner decision, Dec 2026).
 - Customers only look up a code they know and see its balance; the barista redeems.
 - Security is enforced by `firestore.rules` (paste into Firebase Console → Firestore → Rules). Owners = `ownerEmails()` there and `OWNER_EMAILS` in `staff.html` — keep both in sync.
 - Production is `docs/` (served by GitHub Pages from `main`).
